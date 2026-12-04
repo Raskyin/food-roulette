@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Food Roulette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Styled after Roam: cream ground, orange + yellow + lavender, thick black borders, hard offset shadows, Outfit. */
+:root{--bg:#FFFDF5;--alt:#FFF8E7;--card:#fff;--ink:#000;--muted:rgba(0,0,0,.55);--orange:#FF6B35;--yellow:#FFD93D;--lav:#C4B5FD;--green:#22C55E}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17140f;--alt:#211c14;--card:#2a241b;--ink:#fff6e6;--muted:rgba(255,246,230,.6)}}
+:root[data-theme=dark]{--bg:#17140f;--alt:#211c14;--card:#2a241b;--ink:#fff6e6;--muted:rgba(255,246,230,.6)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.badge{display:inline-block;background:var(--yellow);color:#000;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:6px 16px;transform:rotate(-1deg);font-weight:900;font-size:clamp(26px,5vw,38px);letter-spacing:.02em;line-height:1.1;margin:0}
+.sub{margin:6px 0 0;color:var(--muted);font-weight:500}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.result{position:sticky;top:16px}}
+.panel{background:var(--card);border:3px solid #000;box-shadow:5px 5px 0 #000;padding:18px}
+:root[data-theme=dark] .panel,:root[data-theme=dark] .chip,:root[data-theme=dark] input{border-color:#fff6e6}
+.step{margin:0 0 18px}
+.step:last-child{margin:0}
+h2{font-size:17px;font-weight:800;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:700;font-size:15px;background:var(--alt);color:var(--ink);border:2.5px solid #000;padding:7px 12px;min-height:40px;cursor:pointer;box-shadow:2px 2px 0 #000;transition:transform .08s}
+.chip:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #000}
+.chip[aria-pressed=true]{background:var(--orange);color:#000}
+.chip.diet[aria-pressed=true]{background:var(--lav)}
+.chip:focus-visible,.go:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.search{display:flex;gap:8px}
+input{font:inherit;font-size:16px;flex:1;border:3px solid #000;padding:9px 12px;background:var(--card);color:var(--ink)}
+.small{font-size:14px;color:var(--muted);margin:8px 0 0}
+.here{font-weight:700;margin-top:10px}
+.here b{background:var(--yellow);color:#000;padding:0 6px;border:2px solid #000}
+.sugg{list-style:none;margin:8px 0 0;padding:0;border:2.5px solid #000;background:var(--card)}
+.sugg button{all:unset;display:block;width:100%;padding:9px 12px;cursor:pointer;border-bottom:1px solid rgba(0,0,0,.15);box-sizing:border-box}
+.sugg button:hover{background:var(--alt)}
+.go{font:inherit;font-weight:900;font-size:22px;width:100%;min-height:64px;background:var(--orange);color:#000;border:4px solid #000;box-shadow:6px 6px 0 #000;cursor:pointer;margin-top:4px}
+.go:active{transform:translate(4px,4px);box-shadow:2px 2px 0 #000}
+.go:disabled{opacity:.6;cursor:wait}
+.result .empty{text-align:center;padding:24px 8px}
+.plate{width:min(260px,70%);display:block;margin:0 auto 10px}
+.pick{border:4px solid #000;background:var(--yellow);color:#000;padding:18px;box-shadow:6px 6px 0 #000;transform:rotate(-.6deg)}
+.pick .k{font-weight:800;font-size:14px}
+.pick h3{font-size:clamp(28px,4.5vw,40px);line-height:1.05;letter-spacing:-.02em;margin:4px 0 10px;font-weight:900;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tag{background:#fff;border:2px solid #000;padding:2px 8px;font-weight:700;font-size:14px;white-space:nowrap}
+.why{margin:0 0 12px;font-weight:500}
+.meta{margin:0 0 14px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:inherit;font-weight:800;font-size:15px;text-decoration:none;color:#000;background:#fff;border:3px solid #000;padding:9px 14px;box-shadow:3px 3px 0 #000;cursor:pointer;display:inline-flex;align-items:center;min-height:44px}
+.btn.alt{background:var(--lav)}
+.backs{margin-top:22px}
+.back{display:flex;justify-content:space-between;gap:12px;align-items:center;border:3px solid #000;background:var(--card);padding:10px 12px;margin-top:10px;box-shadow:3px 3px 0 #000;cursor:pointer;width:100%;font:inherit;color:var(--ink);text-align:left}
+.back b{font-weight:800;overflow-wrap:anywhere}
+.back span{white-space:nowrap;font-weight:700;color:var(--muted);font-size:14px}
+.err{border:3px solid #000;background:#ffe1d6;color:#000;padding:12px;font-weight:600}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.chip,.go{transition:none}}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 class="badge">FOOD ROULETTE</h1>
+      <p class="sub">Tell it what you feel like. It picks one place nearby. Done deciding.</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="What you want">
+      <div class="step">
+        <h2>1. Where are you?</h2>
+        <form class="search" id="areaForm">
+          <input id="areaInput" placeholder="City, area or street, e.g. Tiong Bahru" autocomplete="off">
+          <button class="chip" type="submit">Find</button>
+        </form>
+        <ul class="sugg" id="sugg" hidden></ul>
+        <div class="row" style="margin-top:10px" id="quickAreas"></div>
+        <div class="row" style="margin-top:8px"><button class="chip" id="gps" type="button">📍 Use my location</button></div>
+        <p class="here" id="here">Area: <b>none yet</b></p>
+      </div>
+
+      <div class="step">
+        <h2>2. What are you craving?</h2>
+        <div class="row" id="cuisines"></div>
+      </div>
+
+      <div class="step">
+        <h2>3. What kind of meal?</h2>
+        <div class="row" id="moods"></div>
+      </div>
+
+      <div class="step">
+        <h2>4. Any diet needs?</h2>
+        <div class="row" id="diets"></div>
+        <p class="small">Only places tagged for that diet on the map are shown, so the list may be short.</p>
+      </div>
+
+      <div class="step">
+        <h2>5. How far will you go?</h2>
+        <div class="row" id="dists"></div>
+      </div>
+
+      <button class="go" id="go" type="button">PICK FOR ME</button>
+    </section>
+
+    <section class="panel result" id="result" aria-live="polite">
+      <div class="empty">
+        <svg class="plate" viewBox="0 0 200 140" aria-hidden="true">
+          <ellipse cx="100" cy="122" rx="78" ry="10" fill="#000"/>
+          <ellipse cx="100" cy="76" rx="86" ry="46" fill="#fff" stroke="#000" stroke-width="5"/>
+          <ellipse cx="100" cy="76" rx="58" ry="29" fill="#FFD93D" stroke="#000" stroke-width="4"/>
+          <path d="M60 74q20-22 40-6t40 2" fill="none" stroke="#FF6B35" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="82" cy="84" r="7" fill="#C4B5FD" stroke="#000" stroke-width="3"/>
+          <circle cx="118" cy="66" r="6" fill="#22C55E" stroke="#000" stroke-width="3"/>
+          <rect x="6" y="40" width="8" height="70" fill="#000" transform="rotate(-8 10 75)"/>
+          <rect x="186" y="40" width="8" height="70" fill="#000" transform="rotate(8 190 75)"/>
+        </svg>
+        <h2 style="font-size:22px">Your pick shows up here</h2>
+        <p class="small">Choose an area, tap what you feel like, then hit Pick for me. Leave anything blank and it just won't filter on it.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>Restaurant data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Price level is a rough guess from the type of place, since the map rarely lists prices.</footer>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Quick areas: approximate centre points (guesses, adjust freely).
+const AREAS = [
+  ['Tiong Bahru',1.2857,103.8270],['Tanjong Pagar',1.2764,103.8458],['Bugis',1.3009,103.8559],
+  ['Orchard',1.3040,103.8318],['Holland Village',1.3112,103.7961],['Katong',1.3050,103.9050],['Tampines',1.3536,103.9450]
+];
+// Craving -> OpenStreetMap cuisine tag fragments
+const CUISINES = {
+  'Anything':[], 'Chinese':['chinese','cantonese','dim_sum','hainanese','teochew','szechuan','hotpot'],
+  'Japanese':['japanese','sushi','ramen','udon','donburi'], 'Korean':['korean'], 'Thai':['thai'],
+  'Indian':['indian','north_indian','south_indian','biryani'], 'Malay / Indo':['malay','malaysian','indonesian','nasi_lemak','peranakan','singaporean'],
+  'Vietnamese':['vietnamese','pho'], 'Western':['western','american','steak_house','grill','british'],
+  'Italian / Pizza':['italian','pizza','pasta'], 'Burgers':['burger'], 'Noodles':['noodle','ramen','pho','laksa','udon'],
+  'Seafood':['seafood','fish'], 'Brunch / Cafe':['coffee_shop','breakfast','brunch','cafe','bakery'], 'Dessert':['dessert','ice_cream','cake','bubble_tea','donut']
+};
+const MOODS = {
+  'Any':null, 'Quick & cheap':['fast_food','food_court'], 'Hawker / food court':['food_court'],
+  'Sit-down':['restaurant'], 'Coffee & chill':['cafe']
+};
+const DIETS = {'Vegetarian':'vegetarian','Vegan':'vegan','Halal':'halal','Gluten-free':'gluten_free'};
+const DISTS = [['5 min walk',450],['10 min walk',850],['20 min walk',1700],['Short ride',4000]];
+const PRICE = {fast_food:'$',food_court:'$',cafe:'$$',restaurant:'$$'};
+
+let state = {area:null, cuisine:'Anything', mood:'Any', diets:new Set(), radius:850};
+let cache = {key:null, places:[]};
+let shown = new Set();
+
+try { const s = JSON.parse(localStorage.getItem('fr-area')||'null'); if (s && s.lat) state.area = s; } catch(e) {}
+
+function chips(el, items, isOn, onTap, cls='') {
+  $(el).innerHTML = items.map((t,i) => `<button type="button" class="chip ${cls}" data-i="${i}" aria-pressed="${isOn(t)}">${esc(t)}</button>`).join('');
+  $(el).querySelectorAll('button').forEach(b => b.onclick = () => { onTap(items[+b.dataset.i]); renderChips(); });
+}
+function renderChips() {
+  chips('#cuisines', Object.keys(CUISINES), t => t===state.cuisine, t => state.cuisine=t);
+  chips('#moods', Object.keys(MOODS), t => t===state.mood, t => state.mood=t);
+  chips('#diets', Object.keys(DIETS), t => state.diets.has(t), t => state.diets.has(t)?state.diets.delete(t):state.diets.add(t), 'diet');
+  chips('#dists', DISTS.map(d=>d[0]), t => DISTS.find(d=>d[0]===t)[1]===state.radius, t => state.radius = DISTS.find(d=>d[0]===t)[1]);
+  chips('#quickAreas', AREAS.map(a=>a[0]), t => state.area?.name===t, t => { const a=AREAS.find(x=>x[0]===t); setArea({name:a[0],lat:a[1],lon:a[2]}); });
+}
+function setArea(a) {
+  state.area = a; $('#sugg').hidden = true;
+  $('#here').innerHTML = 'Area: <b>' + esc(a.name) + '</b>';
+  try { localStorage.setItem('fr-area', JSON.stringify(a)); } catch(e) {}
+  renderChips();
+}
+
+$('#areaForm').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#areaInput').value.trim(); if (q.length < 2) return;
+  const ul = $('#sugg'); ul.hidden = false; ul.innerHTML = '<li style="padding:9px 12px">Searching…</li>';
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&q=' + encodeURIComponent(q), {headers:{'Accept-Language':'en'}});
+    const data = await r.json();
+    if (!data.length) { ul.innerHTML = '<li style="padding:9px 12px">No match. Try adding the city, e.g. "Bugis, Singapore".</li>'; return; }
+    ul.innerHTML = data.map((d,i) => `<li><button type="button" data-i="${i}">${esc(d.display_name.split(',').slice(0,3).join(','))}</button></li>`).join('');
+    ul.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const d = data[+b.dataset.i];
+      setArea({name: d.display_name.split(',').slice(0,2).join(',').trim(), lat:+d.lat, lon:+d.lon});
+    });
+  } catch(err) { ul.innerHTML = '<li style="padding:9px 12px">Could not reach the map search. Check your connection and try again.</li>'; }
+};
+
+$('#gps').onclick = () => {
+  if (!navigator.geolocation) return showError('This browser cannot share your location. Type an area instead.');
+  $('#here').innerHTML = 'Area: <b>finding you…</b>';
+  navigator.geolocation.getCurrentPosition(
+    p => setArea({name:'My location', lat:p.coords.latitude, lon:p.coords.longitude}),
+    () => { $('#here').innerHTML = 'Area: <b>' + esc(state.area?.name || 'none yet') + '</b>'; showError('Location was blocked. Type an area or pick one of the quick areas instead.'); },
+    {enableHighAccuracy:true, timeout:10000}
+  );
+};
+
+const ENDPOINTS = ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+async function loadPlaces(a, radius) {
+  const key = [a.lat.toFixed(4), a.lon.toFixed(4), radius].join();
+  if (cache.key === key) return cache.places;
+  const q = `[out:json][timeout:25];nwr["amenity"~"^(restaurant|fast_food|cafe|food_court)$"]["name"](around:${radius},${a.lat},${a.lon});out center tags 400;`;
+  let lastErr;
+  for (const url of ENDPOINTS) {
+    try {
+      const r = await fetch(url, {method:'POST', body:'data=' + encodeURIComponent(q), headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const places = j.elements.map(e => {
+        const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+        return {id:e.type+e.id, name:t.name, amenity:t.amenity, cuisine:(t.cuisine||'').toLowerCase(), tags:t, lat, lon, dist:distM(a.lat,a.lon,lat,lon)};
+      }).filter(p => p.lat && p.name);
+      cache = {key, places}; return places;
+    } catch(e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+function distM(a,b,c,d){const R=6371e3,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.round(Math.sqrt(x*x+y*y)*R);}
+
+function score(p) {
+  const want = CUISINES[state.cuisine], amen = MOODS[state.mood];
+  for (const d of state.diets) { const v = p.tags['diet:'+DIETS[d]]; if (v!=='yes' && v!=='only') return null; }
+  if (amen && !amen.includes(p.amenity)) return null;
+  let s = 0, why = [];
+  if (want.length) {
+    const hit = want.some(w => p.cuisine.includes(w)) || (state.cuisine==='Brunch / Cafe' && p.amenity==='cafe');
+    if (!hit) return null;
+    s += 3; why.push(state.cuisine.toLowerCase());
+  }
+  const near = 1 - Math.min(p.dist / state.radius, 1);
+  s += near * 4;                         // proximity matters most after the craving
+  if (p.tags.opening_hours) s += .4;     // places with known hours are usually still open
+  if (p.tags.website || p.tags['contact:website']) s += .2;
+  s += Math.random() * 1.2;              // a little shuffle so re-rolls differ
+  return {p, s, why};
+}
+
+const walk = m => Math.max(1, Math.round(m / 80));
+function cuisineLabel(p){ return p.cuisine ? p.cuisine.split(/[;,]/).slice(0,2).map(c=>c.replace(/_/g,' ')).join(' · ') : p.amenity.replace('_',' '); }
+function mapsLink(p){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.name + ' ' + p.lat + ',' + p.lon); }
+
+async function pick(reroll) {
+  if (!state.area) return showError('Pick an area first: type one, tap a quick area, or use your location.');
+  const btn = $('#go'); btn.disabled = true; btn.innerHTML = '<span class="spin">🎲</span> PICKING…';
+  try {
+    const places = await loadPlaces(state.area, state.radius);
+    if (!reroll) shown.clear();
+    let ranked = places.map(score).filter(Boolean).sort((a,b) => b.s - a.s);
+    if (!ranked.length) return showError(places.length
+      ? `Found ${places.length} places nearby, but none match all your choices. Try "Anything", drop a diet filter, or go further.`
+      : 'No restaurants are mapped this close. Try a longer distance or another area.');
+    let fresh = ranked.filter(r => !shown.has(r.p.id));
+    if (!fresh.length) { shown.clear(); fresh = ranked; }
+    const [top, ...rest] = fresh; shown.add(top.p.id);
+    render(top, rest.slice(0,3), ranked.length);
+  } catch(e) {
+    showError('Could not load restaurants right now (the free map service may be busy). Wait a few seconds and try again.');
+  } finally { btn.disabled = false; btn.textContent = 'PICK FOR ME'; }
+}
+
+function render(top, backs, total) {
+  const p = top.p, t = p.tags;
+  const tags = [cuisineLabel(p), PRICE[p.amenity] || '$$', ...Object.keys(DIETS).filter(d => ['yes','only'].includes(t['diet:'+DIETS[d]]))];
+  const addr = [t['addr:housenumber'], t['addr:street'], t['addr:unit']].filter(Boolean).join(' ');
+  $('#result').innerHTML = `
+    <div class="pick">
+      <div class="k">Go here 👉</div>
+      <h3>${esc(p.name)}</h3>
+      <div class="tags">${tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
+      <p class="why">${esc(p.dist)} m away, about ${walk(p.dist)} min on foot${top.why.length ? ', and it matches your ' + esc(top.why.join(', ')) + ' craving' : ''}.</p>
+      <p class="meta">${addr ? '📍 ' + esc(addr) + '<br>' : ''}${t.opening_hours ? '🕑 ' + esc(t.opening_hours) : '🕑 Hours not listed, check before you go'}</p>
+      <div class="acts">
+        <a class="btn" href="${mapsLink(p)}" target="_blank" rel="noopener">Open in Maps</a>
+        <button class="btn alt" id="again" type="button">Not feeling it, re-roll</button>
+      </div>
+    </div>
+    <div class="backs">
+      <h2>Backups if it's full</h2>
+      ${backs.map((b,i) => `<button class="back" type="button" data-i="${i}"><b>${esc(b.p.name)}</b><span>${esc(cuisineLabel(b.p))} · ${walk(b.p.dist)} min</span></button>`).join('') || '<p class="small">No other matches nearby.</p>'}
+      <p class="small">${total} place${total===1?'':'s'} matched within ${state.radius >= 1000 ? (state.radius/1000)+' km' : state.radius+' m'}.</p>
+    </div>`;
+  $('#again').onclick = () => pick(true);
+  document.querySelectorAll('.back').forEach(b => b.onclick = () => { const x = backs[+b.dataset.i]; shown.add(x.p.id); render(x, backs.filter(y => y!==x), total); });
+  if (innerWidth < 900) $('#result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function showError(msg){ $('#result').innerHTML = `<div class="err">${esc(msg)}</div>`; }
+
+$('#go').onclick = () => pick(false);
+renderChips();
+if (state.area) setArea(state.area);
+}
+</script>
+</body>
+</html>
