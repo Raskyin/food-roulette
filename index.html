@@ -339,7 +339,7 @@ function openArea(after) {
     <h3>Popular areas</h3><ul class="list">${AREAS.map((a,i) => `<li><button data-a="${i}">${esc(a[0])}</button></li>`).join('')}</ul>`);
   const pickArea = a => { S.area = a; persist(); closeSheet(); render(); after && after(); };
   $('#sheet').onclick = e => {
-    const b = e.target.closest('button'); if (!b || b.type === 'submit') return;
+    const b = e.target.closest('button'); if (!b || b.closest('form')) return;
     if (b.dataset.s === 'close') return closeSheet();
     if (b.dataset.s === 'gps') return locate(pickArea);
     if (b.dataset.a) { const a = AREAS[+b.dataset.a]; pickArea({name:a[0], lat:a[1], lon:a[2]}); }
